@@ -764,3 +764,56 @@ body:has(.lightbox[open]) { overflow: hidden; }
   object-position: top;
 }
 .gallery-chapter[id], .artwork[id] { scroll-margin-top: 88px; }
+
+/* The same visual identity on the existing case grids, captions and image viewer. */
+@font-face{font-family:DM;src:url('../type/dm-400Regular.woff') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:DM;src:url('../type/dm-700Bold.woff') format('woff');font-weight:700;font-display:swap}
+:root{
+ --ink:#221f21;--paper:#fffdfb;--blue:#e45332;--blue-dark:#a93725;--blue-soft:#ffefe9;--muted:#625d61;
+ --line:#3923271e;--line-strong:#e19878;--lime:#ffebc6;--sans:DM,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif
+}
+body{isolation:isolate}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(circle,#9371551f .74px,transparent 1px) 0 0/19px 19px,
+ radial-gradient(ellipse 42% 53% at 92% 20%,#ffdab875,transparent),
+ radial-gradient(ellipse 36% 40% at 78% 44%,#ffbfdd55,transparent),
+ radial-gradient(ellipse 30% 52% at 93% 67%,#aecfff59,transparent),
+ radial-gradient(ellipse 37% 42% at 3% 70%,#ffdfaa55,transparent),#fffefd}
+::selection{background:#fb7649;color:white}
+.site-header{background:#fffdfbd9;backdrop-filter:blur(20px)}
+.brand{font-weight:700;font-size:21px;letter-spacing:-.06em}
+.brand-mark{display:inline-block;width:1.72em;height:1.55em;font:inherit;color:transparent;background:url('../jl.svg') center/contain no-repeat;border-radius:0;transition:transform .35s}
+.brand:hover .brand-mark{transform:rotate(18deg) scale(1.1)}
+.site-nav a{transition:color .2s}
+.case-header .eyebrow{color:var(--blue-dark);display:flex;align-items:center;gap:10px}
+.case-header .eyebrow:before{content:"";display:inline-block;width:17px;height:17px;background:url('../floret.svg') center/contain no-repeat}
+.case-heading{letter-spacing:-.048em}
+.breadcrumbs a:hover,.case-jump:hover{color:var(--blue)}
+.case-tags li{font-size:14px;font-weight:550;padding:5px 14px}
+.case-strategy article,.case-strategy article:last-child,.case-metrics,.case-nav a{border-color:#fffe;background:linear-gradient(130deg,#fffe,#ffffff8f);box-shadow:0 12px 40px -22px #81392432;backdrop-filter:blur(20px)}
+.case-metrics dl div{border-color:var(--line)}
+.case-metrics{background:linear-gradient(130deg,#ffebd9c9,#fff5f4c9,#e4eaffaa)}
+.case-strategy article:last-child,.case-review{background:linear-gradient(130deg,#ffefd8c9,#fff4f3bf,#f1e8ffc9)}
+.case-journey li{border-color:#ff955d}
+.case-journey li:nth-child(2){border-color:#ff85a4}
+.case-journey li:nth-child(3){border-color:#ac8ee3}
+.case-nav a,.artwork-open,.lightbox button{transition:transform .34s cubic-bezier(.2,.75,.2,1),background-color .25s,color .25s,box-shadow .3s}
+.artwork-open:hover{opacity:1}
+.lightbox{border:0;box-shadow:0 25px 90px #080d2745}
+.lightbox::backdrop{background:#20181ec4;backdrop-filter:blur(8px)}
+.site-footer{background:linear-gradient(110deg,#ffe5c9a6,#ffdbdf85 55%,#dfd9ff7d 83%,#d5f0ff7d);color:var(--ink);border:0}
+.contact-panel .eyebrow,.contact-link span{color:var(--muted)}
+.contact-panel .text-link:hover{color:var(--blue-dark)}
+@media(hover:hover) and (pointer:fine){
+ .artwork-open:hover{transform:translateY(-3px)}
+ .case-nav a:hover{transform:translateY(-4px);background:var(--blue-soft);border-color:transparent}
+ .lightbox button:hover{background:var(--blue);color:white}
+}
+@media(prefers-reduced-motion:no-preference){
+ .lightbox[open]{animation:appear-case .22s cubic-bezier(.2,.75,.2,1)}
+ .case-header .case-heading,.case-header .lede{animation:appear-case .49s cubic-bezier(.2,.75,.2,1) backwards}
+ .case-header .lede{animation-delay:.06s}
+}
+@keyframes appear-case{from{opacity:.1;translate:0 10px}to{opacity:1;translate:none}}
+@media(max-width:740px){.brand{font-size:16px;gap:6px}}
+@media(max-width:360px){.brand{font-size:14px}.brand-mark{width:1.6em}.site-nav{gap:8px}}

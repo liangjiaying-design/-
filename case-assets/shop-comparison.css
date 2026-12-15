@@ -2,6 +2,16 @@
   padding-block: clamp(24px, 4vw, 50px) 29px;
 }
 
+.shop-case .case-heading {
+  text-wrap: balance;
+}
+
+@media (max-width: 470px) {
+  .shop-case .case-heading {
+    font-size: clamp(1.4rem, 8.1vw, 2.35rem);
+  }
+}
+
 .identity-intro {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(225px, 360px);

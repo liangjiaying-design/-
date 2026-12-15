@@ -22,14 +22,26 @@ function projectLink(project, label, className, source = projectIndex.get(projec
   return link;
 }
 
+// Show the full project dates on the case pages and keep the cover free of year ranges.
+function cardTag(project) {
+  return project.tag.replace(/^2025–2026 · /, '');
+}
+
 function card(project, inDeck = false, source) {
   const button = projectLink(project, '', inDeck ? 'project deck-card' : 'project', source);
   button.dataset.project = project.id;
   const cover = project.images[project.coverIndex ?? 0];
   const artwork = element('span', cover.w / cover.h < 1.13 ? 'artwork framed' : 'artwork');
-  artwork.append(picture(cover, { alt: '' }));
+  const thumbnail = picture(cover, { alt: '' });
+  if (source === 'featured' && cover.w > cover.h) {
+    artwork.classList.add('landscape');
+    artwork.style.setProperty('--cover-art', 'url("' + thumbnail.src + '")');
+  } else if (!inDeck && artwork.classList.contains('framed')) {
+    thumbnail.addEventListener('load',()=>artwork.style.setProperty('--cover-art','url("'+thumbnail.src+'")'),{once:true});
+  }
+  artwork.append(thumbnail);
   const text = element('span', 'project-copy');
-  text.append(element('span', 'project-title', project.title), element('span', 'project-meta', inDeck ? project.tag.split(' · ')[0] : project.tag));
+  text.append(element('span', 'project-title', project.title), element('span', 'project-meta', inDeck ? cardTag(project).split(' · ')[0] : cardTag(project)));
   if (project.metrics) text.append(resultBadge(project.metrics[0]));
   button.append(artwork, text);
   return button;
@@ -52,6 +64,31 @@ function railControls(id, previous, next) {
 
 function connectRail(rail, buttons, count, unit, { single = false, active } = {}) {
   const cards = [...rail.children];
+  let dragOrigin, preventClickUntil = 0;
+  rail.addEventListener('dragstart',event=>event.preventDefault());
+  rail.addEventListener('pointerdown',event=>{
+    if(event.pointerType==='mouse' && event.button===0) dragOrigin={x:event.clientX,offset:rail.scrollLeft};
+  });
+  rail.addEventListener('pointermove',event=>{
+    if(!dragOrigin || !event.buttons) return;
+    const dx=event.clientX-dragOrigin.x;
+    if(Math.abs(dx)<7 && !rail.hasPointerCapture(event.pointerId))return;
+    rail.setPointerCapture(event.pointerId);
+    rail.classList.add('dragging');
+    rail.scrollLeft=dragOrigin.offset-dx;
+  });
+  function finishDrag(event){
+    if(!dragOrigin)return;
+    dragOrigin=null;
+    if(!rail.classList.contains('dragging'))return;
+    preventClickUntil=performance.now()+250;
+    if(rail.hasPointerCapture(event.pointerId))rail.releasePointerCapture(event.pointerId);
+    rail.classList.remove('dragging');
+    update();
+    move(0);
+  }
+  for(const type of ['pointerup','pointercancel','pointerleave'])rail.addEventListener(type,finishDrag);
+  rail.addEventListener('click',event=>{if(performance.now()<preventClickUntil)event.preventDefault();},true);
   let current = -1;
   function update() {
     const start = rail.scrollLeft;
@@ -66,7 +103,7 @@ function connectRail(rail, buttons, count, unit, { single = false, active } = {}
     count.textContent = (active ? index + 1 : range) + ' / ' + cards.length + ' ' + unit;
     buttons[0].disabled = start <= 3;
     buttons[1].disabled = start >= end - 3;
-    if (index !== current && active) active(index);
+    if (active) active(index);
     current = index;
   }
   function move(direction) {
@@ -113,20 +150,29 @@ function showDeck(chapter, section) {
   panel.append(nav.bar, rail);
   area.append(focus, panel);
   section.append(area);
-  connectRail(rail, nav.buttons, nav.count, '个项目', {
-    single: true,
-    active(index) {
+  let shown=-1;
+  function preview(index){
+      if(shown===index)return;
+      shown=index;
+      nav.count.textContent=(index+1)+' / '+cards.length+' 个项目';
       const project = chapter.items[index];
       cards.forEach((item, i) => {
         if (i === index) item.setAttribute('aria-current', 'true');
         else item.removeAttribute('aria-current');
       });
-      focus.replaceChildren(element('p', 'eyebrow', project.tag), element('h3', '', project.title), element('p', 'deck-summary', project.desc));
+      focus.replaceChildren(element('p', 'eyebrow', cardTag(project)), element('h3', '', project.title), element('p', 'deck-summary', project.desc));
       if (project.metrics) focus.append(resultBadge(project.metrics[0]));
       if (project.plan) focus.append(planList(project.plan));
       focus.append(projectLink(project, '查看完整项目', 'secondary'));
-    }
+  }
+  rail.addEventListener('pointermove',event=>{
+    if(event.pointerType!=='mouse'||event.buttons)return;
+    const tile=event.target.closest('.deck-card');
+    const index=cards.indexOf(tile);
+    if(index>=0)preview(index);
   });
+  cards.forEach((tile,i)=>tile.addEventListener('focus',()=>preview(i)));
+  connectRail(rail,nav.buttons,nav.count,'个项目',{single:true,active:preview});
 }
 
 function leadCard(project) {
@@ -219,10 +265,16 @@ function selectCategory(id) {
   for (const [category] of categories) document.getElementById(category).hidden = id !== 'all' && category !== id;
   document.querySelector('#impact').hidden = id !== 'all';
   for (const button of filters.children) button.setAttribute('aria-pressed', String(button.dataset.filter === id));
+  if(id!=='all' && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.getElementById(id).animate([{opacity:.1,translate:'0 15px'},{opacity:1,translate:'none'}],{duration:420,easing:'cubic-bezier(.22,.8,.2,1)'});
+  }
   status.textContent = id === 'all' ? '显示全部作品' : '显示' + categories.find(([key]) => key === id)[1];
 }
 for (const [id, label] of [['all','全部'],...categories]) {
-  const button = action(label, 'filter', () => selectCategory(id));
+  const button = action(label, 'filter', () => {
+    selectCategory(id);
+    if(id!=='all' && id!=='featured') document.getElementById(id).scrollIntoView({block:'start'});
+  });
   button.dataset.filter = id;
   button.setAttribute('aria-pressed', String(id === 'all'));
   filters.append(button);
@@ -240,91 +292,124 @@ window.addEventListener('hashchange', () => {
   }
 });
 function showProjectFan(projects, container, section, label, actionLabel) {
-  const visibleDistance = section === 'featured' ? 3 : 2;
-  const stage = element('div', 'fan-stage');
-  stage.id = container.id + '-stage';
-  stage.tabIndex = 0;
-  stage.setAttribute('aria-label', label + '，左右滑动切换');
-  const selected = element('div', 'fan-selected');
-  const nav = railControls(stage.id, '上一张', '下一张');
-  nav.count.setAttribute('aria-live', 'polite');
-  let current = 0;
-  let startX;
-  let skipClick = 0;
-  let wheelDelta = 0;
-  let wheelAt = 0;
-  const cards = projects.map((project, index) => {
-    const button = card(project, true, section);
-    button.addEventListener('click', event => {
-      if (performance.now() < skipClick) {
-        event.preventDefault();
-      } else if (index !== current && !event.metaKey && !event.ctrlKey && !event.shiftKey) {
-        event.preventDefault();
-        choose(index);
-      }
+  const stage = element('div','fan-stage');
+  stage.id=container.id+'-stage';
+  stage.setAttribute('role','group');
+  stage.setAttribute('aria-label',label+'，移动指针或左右滑动切换');
+  const selected=element('div','fan-selected');
+  const nav=railControls(stage.id,'上一张','下一张');
+  const small=matchMedia('(max-width:740px)');
+  const count=projects.length;
+  const spread=section==='openings';
+  const half=Math.floor(count/2);
+  const slot=i=>(i+half)%count;
+  let current=-1, drag, skipClick=0, lastWheel=0;
+  const cards=projects.map((project,i)=>{
+    const tile=card(project,true,section);
+    tile.classList.add('fan-card');
+    tile.dataset.index=i;
+    const pos=(i-(count-1)/2)/((count-1)/2);
+    // A virtual concave wall, with its edges closer to the viewer.
+    tile.style.setProperty('--yaw',(-pos*31)+'deg');
+    tile.style.setProperty('--ratio',(1+pos*pos*.28).toFixed(3));
+    tile.style.setProperty('--breadth',(1+pos*pos*.14).toFixed(3));
+    if(spread) tile.style.setProperty('--at',(17+66*slot(i)/(count-1))+'%');
+    tile.addEventListener('click',event=>{
+      if(performance.now()<skipClick) event.preventDefault();
+      else if(small.matches && i!==current) {event.preventDefault();activate(i)}
     });
-    button.classList.add('fan-card');
-    return button;
+    tile.addEventListener('focus',()=>{if(!small.matches)activate(i)});
+    return tile;
   });
-
-  function choose(index) {
-    current = (index + projects.length) % projects.length;
-    const project = projects[current];
-    cards.forEach((button, i) => {
-      const half = Math.floor(projects.length / 2);
-      const distance = (i - current + projects.length + half) % projects.length - half;
-      const slot = Math.min(3, Math.max(-3, distance));
-      button.dataset.slot = slot;
-      button.style.zIndex = 8 - Math.abs(slot);
-      button.tabIndex = distance === 0 ? 0 : -1;
-      button.toggleAttribute('inert', Math.abs(distance) > visibleDistance);
-      button.setAttribute('aria-label', (distance === 0 ? '打开' : '切换到') + projects[i].title);
+  function activate(n, force=false){
+    const next=(n+count)%count;
+    if(current===next && !force)return;
+    current=next;
+    const project=projects[current];
+    cards.forEach((card,i)=>{
+      const mobile=small.matches;
+      // On the desktop each overlapping poster has a fixed slot, even when the
+      // foreground poster changes. Touch devices cycle through the whole set.
+      const offset=spread&&!mobile ? slot(i)-slot(next) : (i-next+count+half)%count-half;
+      const angle=Math.max(-half,Math.min(half,offset));
+      card.dataset.slot=offset;
+      card.setAttribute('aria-current',String(i===next));
+      card.setAttribute('aria-label',(mobile&&offset?'切换到':'打开')+projects[i].title);
+      card.tabIndex=mobile&&offset?-1:0;
+      card.toggleAttribute('inert',mobile&&Math.abs(offset)>1);
+      card.style.zIndex=10-Math.abs(offset);
+      card.style.setProperty('--delta',angle);
+      card.style.setProperty('--turn',offset*-19+'deg');
+      card.style.setProperty('--distance',Math.abs(angle));
+      card.style.setProperty('--dx',Math.sign(i-current));
     });
-    nav.count.textContent = (current + 1) + ' / ' + projects.length + ' 个项目';
+    nav.count.textContent=(next+1)+' / '+count+' 个项目';
     selected.replaceChildren(
-      element('p', 'eyebrow', project.tag),
-      element('h3', '', project.title),
-      element('p', 'fan-description', project.desc),
-      projectLink(project, actionLabel(project), 'secondary', section)
+      element('p','eyebrow',project.tag),element('h3','',project.title),
+      element('p','fan-description',project.desc),
+      projectLink(project,actionLabel(project),'secondary',section)
     );
   }
-
-  nav.buttons.forEach((button, index) => button.addEventListener('click', () => choose(current + (index === 0 ? -1 : 1))));
-  stage.addEventListener('keydown', event => {
-    const step = { ArrowLeft:-1, ArrowRight:1 }[event.key];
-    if (!step) return;
+  stage.addEventListener('pointermove',event=>{
+    if(drag){
+      const distance=event.clientX-drag.x;
+      if(Math.abs(distance)>9){
+        stage.setPointerCapture(event.pointerId);
+        stage.style.setProperty('--pull',Math.max(-55,Math.min(55,distance*.32))+'px');
+        drag.moved=true;
+      }
+      return;
+    }
+    if(event.pointerType!=='mouse'||small.matches||event.buttons)return;
+    const rect=stage.getBoundingClientRect();
+    // Keep the hit regions steady as the cards tip in response to the pointer.
+    const relative=(event.clientX-rect.left)/rect.width;
+    const index=Math.min(count-1,Math.max(0,Math.floor(relative*count)));
+    const tile=event.target.closest('.fan-card');
+    activate(spread ? (index+count-half)%count : tile ? Number(tile.dataset.index) : index);
+    stage.style.setProperty('--sweep',((.5-relative)*30).toFixed(2)+'px');
+    stage.style.setProperty('--pitch',((.5-(event.clientY-rect.top)/rect.height)*14).toFixed(2)+'deg');
+  });
+  stage.addEventListener('dragstart',event=>event.preventDefault());
+  stage.addEventListener('pointerdown',event=>{
+    if(event.button===0) drag={x:event.clientX,moved:false};
+  });
+  function release(){
+    drag=null;
+    stage.style.removeProperty('--pull');
+  }
+  stage.addEventListener('pointercancel',release);
+  stage.addEventListener('pointerleave',event=>{
+    if(!stage.hasPointerCapture(event.pointerId))release();
+    stage.style.removeProperty('--pitch');
+    stage.style.removeProperty('--sweep');
+  });
+  stage.addEventListener('pointerup',event=>{
+    if(!drag)return;
+    const distance=event.clientX-drag.x;
+    if(drag.moved)skipClick=performance.now()+300;
+    if(Math.abs(distance)>32)activate(current+(distance<0?1:-1));
+    release();
+  });
+  nav.buttons.forEach((btn,i)=>btn.addEventListener('click',()=>activate(current+(i?1:-1))));
+  stage.addEventListener('keydown',event=>{
+    const shift={ArrowLeft:-1,ArrowRight:1}[event.key];
+    if(!shift)return;
+    event.preventDefault();activate(current+shift);
+    cards[current].focus({preventScroll:true});
+  });
+  stage.addEventListener('wheel',event=>{
+    if(Math.abs(event.deltaX)<=Math.abs(event.deltaY))return;
     event.preventDefault();
-    stage.focus({ preventScroll:true });
-    choose(current + step);
-  });
-  stage.addEventListener('pointerdown', event => {
-    if (event.pointerType !== 'mouse') startX = event.clientX;
-  });
-  stage.addEventListener('pointercancel', () => { startX = undefined; });
-  stage.addEventListener('pointerup', event => {
-    if (startX === undefined) return;
-    const distance = event.clientX - startX;
-    startX = undefined;
-    if (Math.abs(distance) < 34) return;
-    skipClick = performance.now() + 350;
-    choose(current + (distance > 0 ? -1 : 1));
-  });
-  stage.addEventListener('wheel', event => {
-    if (Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-    event.preventDefault();
-    const now = performance.now();
-    if (now - wheelAt < 260) return;
-    wheelDelta += event.deltaX;
-    if (Math.abs(wheelDelta) < 25) return;
-    choose(current + (wheelDelta > 0 ? 1 : -1));
-    wheelDelta = 0;
-    wheelAt = now;
-  }, { passive:false });
-
+    const now=performance.now();
+    if(now-lastWheel>300 && Math.abs(event.deltaX)>8){
+      activate(current+(event.deltaX>0?1:-1)); lastWheel=now;
+    }
+  },{passive:false});
   stage.append(...cards);
-  container.append(nav.bar, stage, selected);
-  const initial = projects.findIndex(project => project.id === homeQuery.get('focus'));
-  choose(Math.max(0, initial));
+  container.append(stage,nav.bar,selected);
+  small.addEventListener('change',()=>activate(current,true));
+  activate(Math.max(0,projects.findIndex(project=>project.id===homeQuery.get('focus'))));
 }
 
 function showArchive(container) {
