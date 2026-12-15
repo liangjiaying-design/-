@@ -302,18 +302,50 @@ function showProjectFan(projects, container, section, label, actionLabel) {
   const count=projects.length;
   const spread=section==='openings';
   const half=Math.floor(count/2);
-  const slot=i=>(i+half)%count;
+  let shift=half;
+  const slot=i=>(i+shift)%count;
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let timer, visible=false, hovering=false, touching=false;
+  function schedule(){
+    clearTimeout(timer);
+    if(!visible || hovering || touching || document.hidden || reduced.matches ||
+       container.querySelector(':focus-visible') || count<2)return;
+    timer=setTimeout(()=>{
+      if(!small.matches) slide();
+      activate(current+1);
+    },3500);
+  }
+  function place(tile,i){
+    const position=slot(i);
+    if(spread){
+      tile.style.setProperty('--at',(17+66*position/(count-1))+'%');
+      return;
+    }
+    tile.style.order=position;
+    const pos=2*position/(count-1)-1;
+    tile.style.setProperty('--yaw',(-pos*31)+'deg');
+    tile.style.setProperty('--ratio',(1+pos*pos*.28).toFixed(3));
+    tile.style.setProperty('--breadth',(1+pos*pos*.14).toFixed(3));
+  }
+  function slide(){
+    const previous=cards.map(card=>card.offsetLeft);
+    shift=(shift+count-1)%count;
+    cards.forEach(place);
+    const delta=cards.map((card,i)=>previous[i]-card.offsetLeft);
+    cards.forEach((card,i)=>{
+      const wrap=slot(i)===count-1;
+      card.animate([
+        {translate:(wrap ? card.offsetWidth*.25 : delta[i])+'px',opacity:wrap?0:1},
+        {translate:'0px',opacity:1}
+      ],{duration:600,easing:'cubic-bezier(.22,.75,.25,1)'});
+    });
+  }
   let current=-1, drag, skipClick=0, lastWheel=0;
   const cards=projects.map((project,i)=>{
     const tile=card(project,true,section);
     tile.classList.add('fan-card');
     tile.dataset.index=i;
-    const pos=(i-(count-1)/2)/((count-1)/2);
-    // A virtual concave wall, with its edges closer to the viewer.
-    tile.style.setProperty('--yaw',(-pos*31)+'deg');
-    tile.style.setProperty('--ratio',(1+pos*pos*.28).toFixed(3));
-    tile.style.setProperty('--breadth',(1+pos*pos*.14).toFixed(3));
-    if(spread) tile.style.setProperty('--at',(17+66*slot(i)/(count-1))+'%');
+    place(tile,i);
     tile.addEventListener('click',event=>{
       if(performance.now()<skipClick) event.preventDefault();
       else if(small.matches && i!==current) {event.preventDefault();activate(i)}
@@ -325,11 +357,11 @@ function showProjectFan(projects, container, section, label, actionLabel) {
     const next=(n+count)%count;
     if(current===next && !force)return;
     current=next;
+    schedule();
     const project=projects[current];
     cards.forEach((card,i)=>{
       const mobile=small.matches;
-      // On the desktop each overlapping poster has a fixed slot, even when the
-      // foreground poster changes. Touch devices cycle through the whole set.
+      // Hover changes the selection without rearranging the posters.
       const offset=spread&&!mobile ? slot(i)-slot(next) : (i-next+count+half)%count-half;
       const angle=Math.max(-half,Math.min(half,offset));
       card.dataset.slot=offset;
@@ -366,7 +398,7 @@ function showProjectFan(projects, container, section, label, actionLabel) {
     const relative=(event.clientX-rect.left)/rect.width;
     const index=Math.min(count-1,Math.max(0,Math.floor(relative*count)));
     const tile=event.target.closest('.fan-card');
-    activate(spread ? (index+count-half)%count : tile ? Number(tile.dataset.index) : index);
+    activate(tile ? Number(tile.dataset.index) : (index+count-shift)%count);
     stage.style.setProperty('--sweep',((.5-relative)*30).toFixed(2)+'px');
     stage.style.setProperty('--pitch',((.5-(event.clientY-rect.top)/rect.height)*14).toFixed(2)+'deg');
   });
@@ -408,6 +440,24 @@ function showProjectFan(projects, container, section, label, actionLabel) {
   },{passive:false});
   stage.append(...cards);
   container.append(stage,nav.bar,selected);
+  container.addEventListener('pointerenter',e=>{
+    if(e.pointerType==='mouse'){hovering=true;schedule()}
+  });
+  container.addEventListener('pointerleave',e=>{
+    if(e.pointerType==='mouse'){hovering=false;schedule()}
+  });
+  container.addEventListener('pointerdown',()=>{touching=true;schedule()});
+  const endTouch=()=>{if(touching){touching=false;schedule()}};
+  window.addEventListener('pointerup',endTouch);
+  window.addEventListener('pointercancel',endTouch);
+  container.addEventListener('focusin',schedule);
+  container.addEventListener('focusout',()=>queueMicrotask(schedule));
+  document.addEventListener('visibilitychange',schedule);
+  reduced.addEventListener('change',schedule);
+  new IntersectionObserver(([entry])=>{
+    visible=entry.intersectionRatio>=.25;
+    schedule();
+  },{threshold:.25}).observe(stage);
   small.addEventListener('change',()=>activate(current,true));
   activate(Math.max(0,projects.findIndex(project=>project.id===homeQuery.get('focus'))));
 }
