@@ -66,6 +66,10 @@ function setupGallery() {
   let touchStart = null;
 
   function show(index) {
+    if(dialog.open && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      picture.animate([{opacity:.4,translate:(index>selected?14:-14)+'px 0'},{opacity:1,translate:'none'}],
+        {duration:260,easing:'cubic-bezier(.22,.75,.25,1)'});
+    }
     selected = (index + images.length) % images.length;
     const item = images[selected];
     picture.src = item.dataset.gallerySrc;

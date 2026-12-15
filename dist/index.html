@@ -3,58 +3,76 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f7f8fd">
+  <meta name="theme-color" content="#fffdfb">
   <meta name="description" content="梁嘉颖的个人作品集。营销视觉、IP 联名、线下活动、门店开业与界面设计。">
-  <title>梁嘉颖 · 视觉设计作品集</title>
+  <title>Jiaying Liang</title>
+  <link rel="preload" href="./type/dm-700Bold.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="./type/fraunces.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="style.css">
+  <script>
+    if (!location.hash && !location.search && !matchMedia('(prefers-reduced-motion: reduce)').matches && performance.getEntriesByType('navigation')[0]?.type !== 'back_forward')
+      document.documentElement.classList.add('unfold');
+  </script>
   <script defer src="site-chrome.js"></script>
   <script defer src="projects.js"></script>
   <script defer src="portfolio-ui.js"></script>
   <script defer src="site.js"></script>
+  <script defer src="motion.js"></script>
+  <link rel="icon" href="./jl.svg">
+  <link rel="stylesheet" href="./identity.css">
 </head>
 <body id="top" data-page="home">
-  <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="icon-national" viewBox="0 0 24 24"><path d="M3 11v3h4l10 4V7L7 11H3ZM7 14l2 6h3l-2-5M20 9l2-2m-2 4 2 2"/></symbol>
-    <symbol id="icon-ip" viewBox="0 0 24 24"><path d="M12 3l2.5 5.8L21 10l-4.7 4.3 1.1 6.5-5.4-3.2-5.4 3.2 1.1-6.5L3 10l6.5-1.2L12 3Z"/></symbol>
-    <symbol id="icon-store" viewBox="0 0 24 24"><path d="M4 10v10h16V10M3 7l1.5-4h15L21 7v4a3 3 0 0 1-4.5.8 3 3 0 0 1-4.5 0 3 3 0 0 1-4.5 0A3 3 0 0 1 3 11V7Zm0 0h18m-11 13v-5h4v5"/></symbol>
-  </svg>
+  <div class="spectrum" aria-hidden="true"></div>
+  <canvas class="pollen" aria-hidden="true"></canvas>
+  <div id="jacket" aria-hidden="true"><div><img src="./jl.svg" alt=""><b>Jiaying <em>Liang</em></b></div></div>
   <a class="skip" href="#main">跳到内容</a>
   <header class="site-header"></header>
   <main id="main">
-    <section class="hero wrap" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow hero-kicker">个人作品集</p>
-        <h1 id="hero-title">梁嘉颖<span lang="en">LIANG JIAYING</span></h1>
-        <p class="hero-role">视觉设计师 <span>广州</span></p>
-        <div id="about" class="hero-actions">
-          <a class="primary" href="#featured">浏览项目</a>
-          <a class="secondary" href="resume.html">查看履历</a>
+    <section class="mast" aria-labelledby="hero-title">
+      <div class="mast-layout wrap">
+        <div class="identity">
+          <h1 id="hero-title" lang="en"><span>Jiaying</span> <em>Liang</em></h1>
+          <p class="byline"><strong>梁嘉颖</strong><span>视觉设计师</span><span class="place"><svg viewBox="0 0 24 24"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg>广州</span></p>
+          <div id="about" class="hero-actions">
+            <a class="primary" href="#featured"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="14" y="14" width="7" height="7" rx="1.4"/></svg>浏览项目</a>
+            <a class="secondary" href="resume.html"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Zm0 0v6h6M8 12h8m-8 4h6"/></svg>查看履历</a>
+          </div>
+        </div>
+        <div class="composition" aria-hidden="true">
+          <div class="aura"></div>
+          <svg viewBox="0 0 860 735" class="accents" fill="none">
+            <g class="motes"></g>
+          </svg>
+          <svg class="silk" viewBox="0 0 860 735" fill="none"><defs></defs></svg>
         </div>
       </div>
-      <div class="hero-visual">
-        <div class="hero-orbit" aria-hidden="true"></div>
-        <div class="hero-letter" aria-hidden="true">J</div>
-        <ul class="hero-focus" aria-label="工作内容">
-          <li><svg aria-hidden="true"><use href="#icon-national"/></svg>梳理活动权益与参与路径</li>
-          <li><svg aria-hidden="true"><use href="#icon-ip"/></svg>统筹主视觉与渠道延展</li>
-          <li><svg aria-hidden="true"><use href="#icon-store"/></svg>对接制作与门店落地</li>
-        </ul>
-      </div>
     </section>
+    <aside class="ribbon" aria-label="设计方向">
+      <div class="ribbon-track">
+        <div class="ribbon-run" lang="en">
+          <a href="#national" aria-label="全国营销">Campaign Design</a><i></i>
+          <a href="#ip" aria-label="IP 联名">IP Collaboration</a><i></i>
+          <a href="#openings" aria-label="开业视觉">Retail Visuals</a><i></i>
+          <a href="#offline" aria-label="线下体验">Spatial Design</a><i></i>
+          <a href="#editorial" aria-label="传播视觉">Editorial Design</a><i></i>
+          <a href="#retail" aria-label="赠品包装">Packaging</a><i></i>
+        </div>
+      </div>
+    </aside>
     <section id="work" class="wrap work-index" aria-labelledby="work-title">
       <div class="work-index-head"><h2 id="work-title">作品</h2><div class="category-filters" role="group" aria-label="筛选作品类别"></div></div>
       <p id="filter-status" class="sr-only" role="status"></p>
     </section>
     <section id="featured" class="chapter wrap" aria-labelledby="featured-title">
       <header class="section-lead">
-        <h2 id="featured-title">精选项目</h2>
+        <div><p class="eyebrow">Selected projects</p><h2 id="featured-title">精选项目</h2></div>
       </header>
       <div id="featured-fan" class="opening-fan featured-arc"></div>
     </section>
     <section id="approach" class="wrap approach" aria-labelledby="approach-title">
       <header class="approach-head">
-        <h2 id="approach-title">专业能力</h2>
-        <p>从活动权益与渠道规划，到视觉交付与物料落地。</p>
+        <div><p class="eyebrow">Expertise</p><h2 id="approach-title">专业能力</h2></div>
+        <p>梳理活动权益与参与路径，统筹主视觉与渠道延展，对接制作与门店落地。</p>
       </header>
       <div class="capability-grid">
         <a href="./projects/summer-card/?from=approach&amp;focus=summer" target="_blank" rel="noopener" aria-description="在新标签页打开" class="capability"><span class="capability-glyph glyph-visual" aria-hidden="true"></span><span><strong>营销视觉</strong><small>主视觉、小程序与门店物料</small></span></a>
@@ -70,7 +88,7 @@
       <div class="impact-inner">
         <div class="impact-head"><div><p class="eyebrow">PROJECT RESULTS</p><h2 id="impact-title">项目成效</h2></div><p>活动业绩、内容传播与赠品表现。</p></div>
         <div class="impact-content"></div>
-        <p class="metric-source">来源 · 2025–2026 视觉设计工作述职</p>
+        <p class="metric-source">来源 · 视觉设计工作述职</p>
       </div>
     </section>
     <div id="report"></div>
@@ -87,7 +105,7 @@
     <section id="openings" class="opening-section" aria-labelledby="openings-title">
       <div class="wrap">
         <header class="section-lead">
-          <div><p class="eyebrow">STORE OPENINGS</p><h2 id="openings-title">开业视觉</h2></div>
+          <div><p class="eyebrow">Store openings</p><h2 id="openings-title">开业视觉</h2></div>
           <p>左右滑动或选择相邻卡片，查看各城市的开业主视觉与延展。</p>
         </header>
         <div id="opening-fan" class="opening-fan"></div>
