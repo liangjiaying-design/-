@@ -3,7 +3,7 @@ const portfolio = {
     {
       "id": "national",
       "title": "全国营销",
-      "en": "NATIONAL CAMPAIGNS",
+      "en": "National Campaigns",
       "intro": "从活动权益和参与方式出发，统筹主视觉、小程序与门店物料。",
       "items": [
         {
@@ -170,7 +170,7 @@ const portfolio = {
     {
       "id": "regional",
       "title": "区域营销",
-      "en": "REGIONAL CAMPAIGNS",
+      "en": "Regional Campaigns",
       "intro": "将城市节庆与地域元素转化成促销画面、门店陈列和现场互动。",
       "items": [
         {
@@ -575,7 +575,7 @@ const portfolio = {
     {
       "id": "ip",
       "title": "IP 联名",
-      "en": "IP & INTERACTION",
+      "en": "IP & Interaction",
       "intro": "把联名角色、商品与活动权益组织成一套画面，延展到社媒、门店和抽奖交互。",
       "items": [
         {
@@ -1200,7 +1200,7 @@ const portfolio = {
     {
       "id": "editorial",
       "title": "传播视觉",
-      "en": "CAMPAIGN MEDIA",
+      "en": "Campaign Media",
       "intro": "官媒、私域与门店的活动画面。",
       "items": [
         {
@@ -1368,7 +1368,7 @@ const portfolio = {
     {
       "id": "retail",
       "title": "赠品包装",
-      "en": "GIFT & PACKAGING",
+      "en": "Gift & Packaging",
       "intro": "围绕活动权益设计赠品与包装，兼顾材质、造型和制作。",
       "items": [
         {
